@@ -12,12 +12,12 @@ import { EquipoInterno } from '../equipo-interno/entities/equipo-interno.entity'
 import { Estudiante } from '../estudiantes/entities/estudiante.entity';
 import { CIRCULAR_INTEGRADAS_2026 } from './data/circular-integradas-2026';
 import {
-  ActualizarConfigDto, AspiranteManualDto, CrearAudicionDto, DecisionDto, GuardarValoracionDto, MesaDto,
+  ActualizarConfigDto, AspiranteManualDto, CrearAudicionDto, DecisionDto, GuardarValoracionDto, InstrumentoCircularDto, MesaDto,
 } from './dto/audiciones.dto';
 import { AudicionValoracion } from './entities/audicion-valoracion.entity';
 import { Audicion, EntradaHistorial, Publicacion } from './entities/audicion.entity';
 import {
-  Aspirante, ConfigAudicion, DEF_PHRASES, Frases, OUT, Valoracion, calcAll, configPorDefecto,
+  AREAS, Aspirante, Bloque, ConfigAudicion, DEF_PHRASES, Instrumento, Frases, OUT, STAT, Valoracion, calcAll, configPorDefecto,
   hayNotasEnInstrumento, instIdAutomatico, norm, reportFor,
 } from './motor/audicion-motor';
 
@@ -39,6 +39,11 @@ const celda = (v: unknown): string => (typeof v === 'string' || typeof v === 'nu
 // Para emparejar nombres de agrupación: "Semillero de Tango" = "Semillero Tango"
 const VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y']);
 const claveNombre = (v: string) => norm(v).split(' ').filter((w) => !VACIAS.has(w)).join(' ');
+const slugId = (v: string) => norm(v).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'x';
+// Texto del instrumento inscrito tal como se muestra: «Cello» en vez de «Violonchelo»
+// (respeta mayúsculas: VIOLONCHELO → CELLO). En la base queda el texto original.
+const textoInstrumento = (v: string) =>
+  v.replace(/viol[oó]n?\s*ch?ell?o|violoncello|violoncelo|\bchelo\b/gi, (m) => (m === m.toUpperCase() ? 'CELLO' : 'Cello'));
 const huella = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 16);
 
 function edad(fecha?: Date | string | null): string {
@@ -106,8 +111,8 @@ export class AudicionesService {
         asp: {
           id: f.id,
           g: inv[f.agrupacionId],
-          nombre: `${f.estudiante.nombres} ${f.estudiante.apellidos}`.replace(/\s+/g, ' ').trim(),
-          inst: f.instrumentoAudicion || f.estudiante.instrumento || '',
+          nombre: `${f.estudiante.nombres} ${f.estudiante.apellidos}`.replace(/\s+/g, ' ').trim().toLocaleUpperCase('es'),
+          inst: textoInstrumento(f.instrumentoAudicion || f.estudiante.instrumento || ''),
           escuela: f.estudiante.escuela?.nombre || '',
           edad: edad(f.estudiante.fechaNacimiento),
           instId: f.instrumentoCircular,
@@ -286,6 +291,143 @@ export class AudicionesService {
     );
     await this.registrar(a.id, por, 'ajustes actualizados: ' + Object.keys(dto).join(', '));
     return this.resumenCoordinacion();
+  }
+
+  // Copia la circular vigente (data/circular-integradas-2026.ts) a la convocatoria
+  // y reasigna el instrumento de los aspirantes cuyo instrumento ya no existe
+  // (p. ej. «Trombón, barítono y tuba» separado en dos). Solo sin valoraciones:
+  // las notas guardadas usan las claves de los criterios anteriores.
+  async actualizarCircular(por: string) {
+    const a = await this.activa();
+    if (await this.valRepo.exists({ where: { audicionId: a.id } }))
+      throw new ConflictException('Ya hay valoraciones: reinícialas antes de actualizar los criterios de la circular.');
+    const circular = CIRCULAR_INTEGRADAS_2026;
+    const filas = await this.filasAspirantes(a);
+    const inv = this.inverso(a);
+    let reasignados = 0, sinInstrumento = 0;
+    for (const f of filas) {
+      const g = inv[f.agrupacionId];
+      const G = circular[g];
+      if (!G) continue;
+      const vigente = f.instrumentoCircular === 'perc' ? G.instruments.some((i) => i.perc) : G.instruments.some((i) => i.id === f.instrumentoCircular);
+      if (f.instrumentoCircular && vigente) continue;
+      const nuevo = instIdAutomatico(circular, g, f.instrumentoAudicion || f.estudiante.instrumento || '');
+      if (nuevo !== f.instrumentoCircular) {
+        await this.eaRepo.update(f.id, { instrumentoCircular: nuevo });
+        reasignados++;
+      }
+      if (!nuevo) sinInstrumento++;
+    }
+    // Decisiones de la mesa que apuntaban a instrumentos que ya no existen
+    const existe = (k: string) => { const [g, id] = k.split('|'); return !!circular[g]?.instruments.some((i) => i.id === id); };
+    const optional = Object.fromEntries(Object.entries(a.config.optional || {}).filter(([k]) => existe(k)));
+    const lecmode = Object.fromEntries(Object.entries(a.config.lecmode || {}).filter(([k]) => existe(k)));
+    const plazas = Object.fromEntries(Object.entries(a.config.plazas || {}).filter(([k]) => k.endsWith('|perc') || existe(k)));
+    await this.dataSource.query(
+      `UPDATE audiciones SET circular = $2::jsonb, config = config || $3::jsonb, actualizado_en = now() WHERE id = $1`,
+      [a.id, JSON.stringify(circular), JSON.stringify({ optional, lecmode, plazas })],
+    );
+    await this.registrar(a.id, por, `criterios de la circular actualizados: ${reasignados} aspirantes reasignados, ${sinInstrumento} sin instrumento`);
+    return { reasignados, sinInstrumento };
+  }
+
+  // ---------- instrumentos por agrupación (parametrización) ----------
+
+  private async instrumentoConNotas(a: Audicion, g: string, instId: string): Promise<boolean> {
+    const asp = this.aMotor(a, await this.filasAspirantes(a)).map((x) => x.asp);
+    return hayNotasEnInstrumento(asp, await this.valoracionesPorAspirante(a), g, instId);
+  }
+
+  // Reasigna automáticamente a los aspirantes de la agrupación sin instrumento
+  // (o con uno que ya no existe) según nombres y sinónimos de la circular.
+  private async reasignarGrupo(a: Audicion, g: string, circular: Audicion['circular']): Promise<number> {
+    const G = circular[g];
+    const agrId = a.agrupaciones[g];
+    if (!G || !agrId) return 0;
+    const filas = await this.eaRepo.find({ where: { audicionId: a.id, agrupacionId: agrId }, relations: { estudiante: true } });
+    let n = 0;
+    for (const f of filas) {
+      const vigente = f.instrumentoCircular === 'perc' ? G.instruments.some((i) => i.perc) : G.instruments.some((i) => i.id === f.instrumentoCircular);
+      if (f.instrumentoCircular && vigente) continue;
+      const nuevo = instIdAutomatico(circular, g, f.instrumentoAudicion || f.estudiante.instrumento || '');
+      if (nuevo !== f.instrumentoCircular) { await this.eaRepo.update(f.id, { instrumentoCircular: nuevo }); n++; }
+    }
+    return n;
+  }
+
+  async guardarInstrumento(g: string, dto: InstrumentoCircularDto, por: string) {
+    const a = await this.activa();
+    const G = a.circular[g];
+    if (!G) throw new BadRequestException(`Agrupación desconocida: ${g}`);
+    if (dto.areas.some((x) => !AREAS.includes(x))) throw new BadRequestException('Área no válida.');
+    const previo = dto.id ? G.instruments.find((i) => i.id === dto.id) : undefined;
+    if (dto.id && !previo) throw new NotFoundException('Ese instrumento no existe en la agrupación.');
+    let id = previo?.id;
+    if (!id) {
+      const base = slugId(dto.name);
+      id = base;
+      for (let k = 2; G.instruments.some((i) => i.id === id) || id === 'perc'; k++) id = `${base}-${k}`;
+    }
+    const tokens = [...new Set(dto.tokens.map((t) => t.trim().toLowerCase()).filter(Boolean))];
+    const usadas = new Set<string>();
+    const blocks: Bloque[] = dto.blocks.map((b) => {
+      const vieja = b.key && previo?.blocks.find((x) => x.key === b.key);
+      let key = vieja ? vieja.key : `${g}|${id}|${slugId(b.label)}`;
+      for (let k = 2; usadas.has(key); k++) key = `${g}|${id}|${slugId(b.label)}-${k}`;
+      usadas.add(key);
+      const items = (b.items || []).map((t) => t.trim()).filter(Boolean);
+      return { key, label: b.label.trim(), cat: b.cat, items: items.length ? items : null };
+    });
+    const nuevo: Instrumento = { id, name: dto.name.trim(), note: dto.note?.trim() || '', tokens, areas: dto.areas, perc: dto.perc, blocks };
+
+    if (previo && (await this.instrumentoConNotas(a, g, id))) {
+      const igual = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+      const firma = (bs: Bloque[]) => bs.map((b) => [b.key, b.cat, !!b.items]);
+      if (!igual(firma(previo.blocks), firma(blocks)) || !igual(previo.areas, nuevo.areas) || previo.perc !== nuevo.perc)
+        throw new ConflictException('Ya hay notas para este instrumento: solo se pueden cambiar el nombre, los sinónimos y las descripciones de los ejercicios.');
+    }
+
+    const instruments = previo ? G.instruments.map((i) => (i.id === id ? nuevo : i)) : [...G.instruments, nuevo];
+    await this.dataSource.query(
+      `UPDATE audiciones SET circular = jsonb_set(circular, ARRAY[$2::text, 'instruments'], $3::jsonb), actualizado_en = now() WHERE id = $1`,
+      [a.id, g, JSON.stringify(instruments)],
+    );
+    // Categorías sin peso en la agrupación: se agregan con 10 (si no, no contarían en el promedio)
+    const nuevasCats = G.coro ? [] : [...new Set(blocks.map((b) => b.cat))].filter((c) => a.config.weights[g]?.[c] == null);
+    for (const c of nuevasCats)
+      await this.dataSource.query(
+        `UPDATE audiciones SET config = jsonb_set(config, ARRAY['weights', $2::text, $3::text], '10'::jsonb) WHERE id = $1`,
+        [a.id, g, c],
+      );
+    const circular = { ...a.circular, [g]: { ...G, instruments } };
+    const reasignados = await this.reasignarGrupo(a, g, circular);
+    await this.registrar(a.id, por, `instrumento ${previo ? 'editado' : 'agregado'} en ${g}: ${nuevo.name}${reasignados ? ` (${reasignados} aspirantes reasignados)` : ''}`);
+    return { id, reasignados, pesosAgregados: nuevasCats };
+  }
+
+  async eliminarInstrumento(g: string, instId: string, por: string) {
+    const a = await this.activa();
+    const G = a.circular[g];
+    const previo = G?.instruments.find((i) => i.id === instId);
+    if (!previo) throw new NotFoundException('Ese instrumento no existe en la agrupación.');
+    if (G.instruments.length === 1) throw new BadRequestException('La agrupación debe tener al menos un instrumento.');
+    if (await this.instrumentoConNotas(a, g, instId)) throw new ConflictException('Ya hay notas para este instrumento: no se puede quitar.');
+    const instruments = G.instruments.filter((i) => i.id !== instId);
+    const clave = `${g}|${instId}`;
+    await this.dataSource.query(
+      `UPDATE audiciones
+          SET circular = jsonb_set(circular, ARRAY[$2::text, 'instruments'], $3::jsonb),
+              config = jsonb_set(jsonb_set(jsonb_set(config,
+                         '{optional}', (config->'optional') - $4::text),
+                         '{lecmode}', (config->'lecmode') - $4::text),
+                         '{plazas}', (config->'plazas') - $4::text),
+              actualizado_en = now()
+        WHERE id = $1`,
+      [a.id, g, JSON.stringify(instruments), clave],
+    );
+    const reasignados = await this.reasignarGrupo(a, g, { ...a.circular, [g]: { ...G, instruments } });
+    await this.registrar(a.id, por, `instrumento quitado de ${g}: ${previo.name}`);
+    return { reasignados };
   }
 
   async regenerarToken(por: string) {
@@ -679,6 +821,20 @@ export class AudicionesService {
       evaluador: { id: s.personaId, nombre: s.nombre },
       aspirantes: asp, // sin documento ni contacto
       mias, otros, bloqueos,
+    };
+  }
+
+  // Resultado y promedio de un aspirante para la mesa (artistas formadores)
+  async resultadoParaEvaluador(a: Audicion, eaId: string) {
+    await this.aspiranteDe(a, eaId);
+    const { all } = await this.calcular(a);
+    const r = all[eaId];
+    if (!r) throw new NotFoundException('Ese aspirante no está en la convocatoria.');
+    return {
+      resultado: r.outcome ? OUT[r.outcome] : STAT[r.status],
+      pasa: r.outcome ? r.outcome === 'pasa' || r.outcome === 'mejora' || r.outcome === 'presel' : null,
+      promedio: r.avg == null ? null : Math.round(r.avg * 10) / 10,
+      evaluaciones: r.n,
     };
   }
 

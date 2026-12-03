@@ -11,7 +11,7 @@ import { Role } from '../auth/roles-enum/role.enum';
 import { AudicionesService } from './audiciones.service';
 import {
   ActualizarConfigDto, AspiranteManualDto, ConsultarResultadoDto, CrearAudicionDto, DecisionDto, GruposDto,
-  GuardarValoracionDto, IngresarEvaluadorDto, InstrumentoDto, JornadaDto, MesaDto,
+  GuardarValoracionDto, IngresarEvaluadorDto, InstrumentoCircularDto, InstrumentoDto, JornadaDto, MesaDto,
 } from './dto/audiciones.dto';
 
 type ReqUsuario = { user?: { id: string; email?: string } };
@@ -44,6 +44,22 @@ export class AudicionesAdminController {
   @Patch('config')
   config(@Body() dto: ActualizarConfigDto, @Req() req: ReqUsuario) {
     return this.service.actualizarConfig(dto, quien(req));
+  }
+
+  @Post('circular')
+  @HttpCode(200)
+  actualizarCircular(@Req() req: ReqUsuario) {
+    return this.service.actualizarCircular(quien(req));
+  }
+
+  @Put('circular/:grupo/instrumentos')
+  guardarInstrumento(@Param('grupo') grupo: string, @Body() dto: InstrumentoCircularDto, @Req() req: ReqUsuario) {
+    return this.service.guardarInstrumento(grupo, dto, quien(req));
+  }
+
+  @Delete('circular/:grupo/instrumentos/:instId')
+  eliminarInstrumento(@Param('grupo') grupo: string, @Param('instId') instId: string, @Req() req: ReqUsuario) {
+    return this.service.eliminarInstrumento(grupo, instId, quien(req));
   }
 
   @Post('token')
@@ -178,6 +194,16 @@ export class AudicionesEvaluadorController {
   ) {
     const { a, s } = await this.service.sesion(token, ses);
     return this.service.asignarInstrumento(a, eaId, dto.instrumentoCircular ?? null, s.nombre);
+  }
+
+  @Get(':token/resultado/:eaId')
+  async resultado(
+    @Param('token') token: string,
+    @Param('eaId', ParseUUIDPipe) eaId: string,
+    @Headers(CABECERA_SESION) ses?: string,
+  ) {
+    const { a } = await this.service.sesion(token, ses);
+    return this.service.resultadoParaEvaluador(a, eaId);
   }
 
   @Patch(':token/mesa')

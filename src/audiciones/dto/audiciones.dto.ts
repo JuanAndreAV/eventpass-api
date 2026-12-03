@@ -1,5 +1,6 @@
+import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsNotEmpty, IsNumber, IsObject, IsOptional,
+  ArrayMaxSize, ArrayMinSize, IsArray, ValidateNested, IsBoolean, IsIn, IsInt, IsNotEmpty, IsNumber, IsObject, IsOptional,
   IsString, Matches, Max, MaxLength, Min,
 } from 'class-validator';
 
@@ -132,4 +133,44 @@ export class GuardarValoracionDto {
 export class ConsultarResultadoDto {
   @Matches(DOCUMENTO, { message: 'Documento inválido' })
   documento: string;
+}
+
+// ---------- instrumentos de la circular (parametrización de coordinación) ----------
+export class EjercicioDto {
+  @IsOptional() @IsString() @MaxLength(200)
+  key?: string; // vacío = ejercicio nuevo
+
+  @IsString() @IsNotEmpty() @MaxLength(120)
+  label: string;
+
+  @IsIn(['tecnica', 'obra', 'lectura', 'extractos', 'teoria', 'vocal'])
+  cat: string;
+
+  // vacío o null = criterio «—» que la mesa decide si evalúa
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(1000, { each: true })
+  items: string[] | null;
+}
+
+export class InstrumentoCircularDto {
+  @IsOptional() @IsString() @MaxLength(60)
+  id?: string; // vacío = instrumento nuevo
+
+  @IsString() @IsNotEmpty() @MaxLength(100)
+  name: string;
+
+  @IsOptional() @IsString() @MaxLength(1000)
+  note?: string;
+
+  // sinónimos con los que puede venir en el listado (violonchelo, chelo…)
+  @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(60, { each: true })
+  tokens: string[];
+
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(3) @IsString({ each: true })
+  areas: string[];
+
+  @IsBoolean()
+  perc: boolean;
+
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => EjercicioDto)
+  blocks: EjercicioDto[];
 }

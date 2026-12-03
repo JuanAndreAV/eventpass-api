@@ -334,11 +334,56 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     "perc": false
    },
    {
-    "id": "trombon-baritono-y-tuba",
-    "name": "Trombón, barítono y tuba",
+    "id": "trombon",
+    "name": "Trombón",
     "note": "",
     "tokens": [
-     "trombón",
+     "trombón"
+    ],
+    "areas": [
+     "bronces"
+    ],
+    "blocks": [
+     {
+      "key": "OSI|trombon|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas y arpegios de Re, Sib, Sol, La y Do mayores 1 octava."
+      ]
+     },
+     {
+      "key": "OSI|trombon|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": [
+       "Reconocer y ejecutar con el instrumento los primeros 5 armónicos de cada posición del trombón."
+      ]
+     },
+     {
+      "key": "OSI|trombon|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra o estudio de elección libre (que haya o estén trabajando en su instrumento)."
+      ]
+     },
+     {
+      "key": "OSI|trombon|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Fragmento corto de lectura a primera vista."
+      ]
+     }
+    ],
+    "perc": false
+   },
+   {
+    "id": "baritono-y-tuba",
+    "name": "Barítono y tuba",
+    "note": "",
+    "tokens": [
      "barítono",
      "tuba"
     ],
@@ -347,7 +392,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     ],
     "blocks": [
      {
-      "key": "OSI|trombon-baritono-y-tuba|escalas",
+      "key": "OSI|baritono-y-tuba|escalas",
       "label": "Escalas y arpegios",
       "cat": "tecnica",
       "items": [
@@ -355,15 +400,15 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "OSI|trombon-baritono-y-tuba|registro",
+      "key": "OSI|baritono-y-tuba|registro",
       "label": "Registro y técnica",
       "cat": "tecnica",
       "items": [
-       "Reconocer y ejecutar con el instrumento los primeros 5 armónicos de cada posición del trombón, barítono y tuba."
+       "Reconocer y ejecutar con el instrumento los primeros 5 armónicos de cada posición del barítono y la tuba."
       ]
      },
      {
-      "key": "OSI|trombon-baritono-y-tuba|obra",
+      "key": "OSI|baritono-y-tuba|obra",
       "label": "Obra o estudio",
       "cat": "obra",
       "items": [
@@ -371,7 +416,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "OSI|trombon-baritono-y-tuba|lectura",
+      "key": "OSI|baritono-y-tuba|lectura",
       "label": "Lectura a primera vista",
       "cat": "lectura",
       "items": [
@@ -472,7 +517,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
    },
    {
     "id": "violonchelo",
-    "name": "Violonchelo",
+    "name": "Cello",
     "note": "",
     "tokens": [
      "violonchelo"
@@ -1043,11 +1088,60 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     "perc": false
    },
    {
-    "id": "trombon-baritono-y-tuba",
-    "name": "Trombón, Barítono y Tuba",
+    "id": "trombon",
+    "name": "Trombón",
     "note": "",
     "tokens": [
-     "trombón",
+     "trombón"
+    ],
+    "areas": [
+     "bronces"
+    ],
+    "blocks": [
+     {
+      "key": "OSINT|trombon|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas mayores naturales y sus relativos menores en el instrumento con sus respectivos arpegios."
+      ]
+     },
+     {
+      "key": "OSINT|trombon|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": [
+       "Reconocer y ejecutar con el instrumento los primeros 6 armónicos de cada posición del trombón."
+      ]
+     },
+     {
+      "key": "OSINT|trombon|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra o estudio de libre elección."
+      ]
+     },
+     {
+      "key": "OSINT|trombon|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": null
+     },
+     {
+      "key": "OSINT|trombon|extractos",
+      "label": "Extractos obligatorios",
+      "cat": "extractos",
+      "items": null
+     }
+    ],
+    "perc": false
+   },
+   {
+    "id": "baritono-y-tuba",
+    "name": "Barítono y tuba",
+    "note": "",
+    "tokens": [
      "barítono",
      "tuba"
     ],
@@ -1056,7 +1150,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     ],
     "blocks": [
      {
-      "key": "OSINT|trombon-baritono-y-tuba|escalas",
+      "key": "OSINT|baritono-y-tuba|escalas",
       "label": "Escalas y arpegios",
       "cat": "tecnica",
       "items": [
@@ -1064,15 +1158,15 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "OSINT|trombon-baritono-y-tuba|registro",
+      "key": "OSINT|baritono-y-tuba|registro",
       "label": "Registro y técnica",
       "cat": "tecnica",
       "items": [
-       "Reconocer y ejecutar con el instrumento los primeros 6 armónicos de cada posición del trombón, barítono y tuba."
+       "Reconocer y ejecutar con el instrumento los primeros 6 armónicos de cada posición del barítono y la tuba."
       ]
      },
      {
-      "key": "OSINT|trombon-baritono-y-tuba|obra",
+      "key": "OSINT|baritono-y-tuba|obra",
       "label": "Obra o estudio",
       "cat": "obra",
       "items": [
@@ -1080,13 +1174,13 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "OSINT|trombon-baritono-y-tuba|lectura",
+      "key": "OSINT|baritono-y-tuba|lectura",
       "label": "Lectura a primera vista",
       "cat": "lectura",
       "items": null
      },
      {
-      "key": "OSINT|trombon-baritono-y-tuba|extractos",
+      "key": "OSINT|baritono-y-tuba|extractos",
       "label": "Extractos obligatorios",
       "cat": "extractos",
       "items": null
@@ -1205,7 +1299,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
    },
    {
     "id": "violonchelo",
-    "name": "Violonchelo",
+    "name": "Cello",
     "note": "",
     "tokens": [
      "violonchelo"
@@ -1918,7 +2012,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
    },
    {
     "id": "violonchelo",
-    "name": "Violonchelo",
+    "name": "Cello",
     "note": "",
     "tokens": [
      "violonchelo"
@@ -2592,7 +2686,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
    },
    {
     "id": "violonchelo",
-    "name": "Violonchelo",
+    "name": "Cello",
     "note": "",
     "tokens": [
      "violonchelo"
@@ -3235,6 +3329,182 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     "perc": true
    },
    {
+    "id": "violin",
+    "name": "Violín",
+    "note": "Criterios provisionales: la circular no trae cuerda frotada para SMP; se usan los de los instrumentos melódicos del semillero. Validar con coordinación.",
+    "tokens": [
+     "violín"
+    ],
+    "areas": [
+     "cuerdas altas"
+    ],
+    "perc": false,
+    "blocks": [
+     {
+      "key": "SMP|violin|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas Mayores hasta con 4 alteraciones con su arpegio y su relativo menor."
+      ]
+     },
+     {
+      "key": "SMP|violin|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": null
+     },
+     {
+      "key": "SMP|violin|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra popular a libre elección o estudios que estén preparados."
+      ]
+     },
+     {
+      "key": "SMP|violin|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Lectura a primera vista."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "viola",
+    "name": "Viola",
+    "note": "Criterios provisionales: la circular no trae cuerda frotada para SMP; se usan los de los instrumentos melódicos del semillero. Validar con coordinación.",
+    "tokens": [
+     "viola"
+    ],
+    "areas": [
+     "cuerdas altas"
+    ],
+    "perc": false,
+    "blocks": [
+     {
+      "key": "SMP|viola|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas Mayores hasta con 4 alteraciones con su arpegio y su relativo menor."
+      ]
+     },
+     {
+      "key": "SMP|viola|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": null
+     },
+     {
+      "key": "SMP|viola|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra popular a libre elección o estudios que estén preparados."
+      ]
+     },
+     {
+      "key": "SMP|viola|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Lectura a primera vista."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "violonchelo",
+    "name": "Cello",
+    "note": "Criterios provisionales: la circular no trae cuerda frotada para SMP; se usan los de los instrumentos melódicos del semillero. Validar con coordinación.",
+    "tokens": [
+     "violonchelo"
+    ],
+    "areas": [
+     "cuerdas bajas"
+    ],
+    "perc": false,
+    "blocks": [
+     {
+      "key": "SMP|violonchelo|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas Mayores hasta con 4 alteraciones con su arpegio y su relativo menor."
+      ]
+     },
+     {
+      "key": "SMP|violonchelo|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": null
+     },
+     {
+      "key": "SMP|violonchelo|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra popular a libre elección o estudios que estén preparados."
+      ]
+     },
+     {
+      "key": "SMP|violonchelo|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Lectura a primera vista."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "contrabajo",
+    "name": "Contrabajo",
+    "note": "Criterios provisionales: la circular no trae cuerda frotada para SMP; se usan los de los instrumentos melódicos del semillero. Validar con coordinación.",
+    "tokens": [
+     "contrabajo"
+    ],
+    "areas": [
+     "cuerdas bajas"
+    ],
+    "perc": false,
+    "blocks": [
+     {
+      "key": "SMP|contrabajo|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas Mayores hasta con 4 alteraciones con su arpegio y su relativo menor."
+      ]
+     },
+     {
+      "key": "SMP|contrabajo|registro",
+      "label": "Registro y técnica",
+      "cat": "tecnica",
+      "items": null
+     },
+     {
+      "key": "SMP|contrabajo|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra popular a libre elección o estudios que estén preparados."
+      ]
+     },
+     {
+      "key": "SMP|contrabajo|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Lectura a primera vista."
+      ]
+     }
+    ]
+   },
+   {
     "id": "piano",
     "name": "Piano",
     "note": "",
@@ -3323,7 +3593,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
    },
    {
     "id": "bajo-electrico-contrabajo-o-baby-bass",
-    "name": "Bajo eléctrico, Contrabajo o Baby Bass",
+    "name": "Bajo eléctrico o Baby Bass",
     "note": "",
     "tokens": [
      "bajo"
@@ -3473,20 +3743,18 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
     "perc": false
    },
    {
-    "id": "viola-y-violonchelo",
-    "name": "Viola y violonchelo",
+    "id": "viola",
+    "name": "Viola",
     "note": "",
     "tokens": [
-     "viola",
-     "violonchelo"
+     "viola"
     ],
     "areas": [
-     "cuerdas altas",
-     "cuerdas bajas"
+     "cuerdas altas"
     ],
     "blocks": [
      {
-      "key": "ST|viola-y-violonchelo|escalas",
+      "key": "ST|viola|escalas",
       "label": "Escalas y arpegios",
       "cat": "tecnica",
       "items": [
@@ -3494,7 +3762,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "ST|viola-y-violonchelo|tecnica",
+      "key": "ST|viola|tecnica",
       "label": "Técnica y posiciones",
       "cat": "tecnica",
       "items": [
@@ -3502,7 +3770,7 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "ST|viola-y-violonchelo|obra",
+      "key": "ST|viola|obra",
       "label": "Obra o estudio",
       "cat": "obra",
       "items": [
@@ -3510,7 +3778,53 @@ export const CIRCULAR_INTEGRADAS_2026: Circular = {
       ]
      },
      {
-      "key": "ST|viola-y-violonchelo|lectura",
+      "key": "ST|viola|lectura",
+      "label": "Lectura a primera vista",
+      "cat": "lectura",
+      "items": [
+       "Fragmento corto de lectura a primera vista, correspondiente a obras del repertorio que se abordará posteriormente en la Agrupación."
+      ]
+     }
+    ],
+    "perc": false
+   },
+   {
+    "id": "violonchelo",
+    "name": "Cello",
+    "note": "",
+    "tokens": [
+     "violonchelo"
+    ],
+    "areas": [
+     "cuerdas bajas"
+    ],
+    "blocks": [
+     {
+      "key": "ST|violonchelo|escalas",
+      "label": "Escalas y arpegios",
+      "cat": "tecnica",
+      "items": [
+       "Escalas mayor y menor, a libre elección del aspirante, a dos octavas y en tonalidades de mínimo tres alteraciones, con sus respectivos arpegios mayor y menor armónico. La ejecución deberá incluir extensiones, cambios de posición y ligaduras de dos o tres sonidos."
+      ]
+     },
+     {
+      "key": "ST|violonchelo|tecnica",
+      "label": "Técnica y posiciones",
+      "cat": "tecnica",
+      "items": [
+       "Ejecución técnica que evidencie el conocimiento y manejo de primera, segunda, tercera y cuarta posición, así como un agarre adecuado del arco y control del staccato, como fundamentos para el desarrollo de las articulaciones características del tango."
+      ]
+     },
+     {
+      "key": "ST|violonchelo|obra",
+      "label": "Obra o estudio",
+      "cat": "obra",
+      "items": [
+       "Obra o estudio de libre elección, preferiblemente del repertorio trabajado previamente con el o la artista formador(a) del instrumento. La selección deberá permitir evidenciar el dominio de los elementos técnicos abordados en las escalas."
+      ]
+     },
+     {
+      "key": "ST|violonchelo|lectura",
       "label": "Lectura a primera vista",
       "cat": "lectura",
       "items": [

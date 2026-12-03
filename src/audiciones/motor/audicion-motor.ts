@@ -209,8 +209,26 @@ function findInsts(circ: Circular, g: string, c: string | null): Instrumento[] {
   );
 }
 
+// Coincidencia directa con el nombre o los sinónimos que coordinación configuró
+// para el instrumento (prefijo más largo: "Marimba de concierto" → marimba)
+function coincidenciaDirecta(G: Grupo, raw: string): Instrumento[] {
+  const w = norm(raw).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
+  for (let n = w.length; n > 0; n--) {
+    const k = w.slice(0, n).join(' ');
+    const m = G.instruments.filter((i) => norm(i.name) === k || tokensDe(i).some((t) => norm(t) === k));
+    if (m.length) return m;
+  }
+  return [];
+}
+
 // Instrumento de la circular que corresponde al instrumento inscrito (null = asignar a mano)
 export function instIdAutomatico(circ: Circular, g: string, inst: string): string | null {
+  const G = circ[g];
+  if (!G) return null;
+  const directos = coincidenciaDirecta(G, inst);
+  // Percusión: el evaluador marca en la audición qué instrumentos presenta
+  if (directos.length && directos.every((i) => i.perc)) return 'perc';
+  if (directos.length === 1) return directos[0].id;
   const c = canon(inst);
   const ms = findInsts(circ, g, c);
   if (ms.length === 1 && !ms[0].perc) return ms[0].id;
