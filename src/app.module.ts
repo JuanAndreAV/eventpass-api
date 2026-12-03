@@ -28,6 +28,7 @@ import { DjangoModule } from './integrations/django/django.module';
 import { InformesModule } from './informes/informes.module';
 import { AgrupacionIntegradaModule } from './agrupacion-integrada/agrupacion-integrada.module';
 import { InscripcionPrivadaModule } from './inscripcion-privada/inscripcion-privada.module';
+import { AudicionesModule } from './audiciones/audiciones.module';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { InscripcionPrivadaModule } from './inscripcion-privada/inscripcion-priv
     InformesModule,
     AgrupacionIntegradaModule,
     InscripcionPrivadaModule,
+    AudicionesModule,
   ],
   controllers: [AppController],
   providers: [

@@ -4,4 +4,5 @@ export enum Role {
   Admin = 'ADMIN',
   Secretaria = 'SECRETARIA',
   Transportadora = 'TRANSPORTADORA',
+  Coordinacion = 'COORDINACION',
 }

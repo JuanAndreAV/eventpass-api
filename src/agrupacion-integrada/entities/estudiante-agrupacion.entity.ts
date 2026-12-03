@@ -18,6 +18,23 @@ export class EstudianteAgrupacion {
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 
+  // Audiciones: se presenta a esta agrupación (o a avanzar dentro de ella).
+  // Quien entra nuevo queda activo=false hasta que se aplican los resultados.
+  @Column({ type: 'boolean', default: false })
+  aspirante: boolean;
+
+  // Convocatoria a la que se presentó la última vez (null = nunca audicionó)
+  @Column({ name: 'audicion_id', type: 'uuid', nullable: true })
+  audicionId: string | null;
+
+  // Instrumento tal como vino en el listado de la convocatoria
+  @Column({ name: 'instrumento_audicion', type: 'varchar', length: 100, nullable: true })
+  instrumentoAudicion: string | null;
+
+  // Instrumento de la circular con el que se valora ('perc' = percusión con varios)
+  @Column({ name: 'instrumento_circular', type: 'varchar', length: 60, nullable: true })
+  instrumentoCircular: string | null;
+
   @CreateDateColumn({ name: 'creado_en', type: 'timestamptz' })
   creadoEn: Date;
 
