@@ -196,14 +196,10 @@ export class AudicionesEvaluadorController {
     return this.service.asignarInstrumento(a, eaId, dto.instrumentoCircular ?? null, s.nombre);
   }
 
-  @Get(':token/resultado/:eaId')
-  async resultado(
-    @Param('token') token: string,
-    @Param('eaId', ParseUUIDPipe) eaId: string,
-    @Headers(CABECERA_SESION) ses?: string,
-  ) {
+  @Get(':token/resultados')
+  async resultados(@Param('token') token: string, @Headers(CABECERA_SESION) ses?: string) {
     const { a } = await this.service.sesion(token, ses);
-    return this.service.resultadoParaEvaluador(a, eaId);
+    return this.service.resultadosParaEvaluador(a);
   }
 
   @Patch(':token/mesa')

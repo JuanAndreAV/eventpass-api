@@ -824,18 +824,25 @@ export class AudicionesService {
     };
   }
 
-  // Resultado y promedio de un aspirante para la mesa (artistas formadores)
-  async resultadoParaEvaluador(a: Audicion, eaId: string) {
-    await this.aspiranteDe(a, eaId);
+  // Promedio y resultado de todos los aspirantes para las mesas (artistas
+  // formadores): se ve en la lista mientras valoran y deliberan.
+  async resultadosParaEvaluador(a: Audicion) {
     const { all } = await this.calcular(a);
-    const r = all[eaId];
-    if (!r) throw new NotFoundException('Ese aspirante no está en la convocatoria.');
-    return {
-      resultado: r.outcome ? OUT[r.outcome] : STAT[r.status],
-      pasa: r.outcome ? r.outcome === 'pasa' || r.outcome === 'mejora' || r.outcome === 'presel' : null,
-      promedio: r.avg == null ? null : Math.round(r.avg * 10) / 10,
-      evaluaciones: r.n,
-    };
+    const resultados: Record<string, {
+      resultado: string; pasa: boolean | null; promedio: number | null; evaluaciones: number;
+      alertas: string[]; decidido: boolean;
+    }> = {};
+    Object.entries(all).forEach(([id, r]) => {
+      resultados[id] = {
+        resultado: r.outcome ? OUT[r.outcome] : STAT[r.status],
+        pasa: r.outcome ? r.outcome === 'pasa' || r.outcome === 'mejora' || r.outcome === 'presel' : null,
+        promedio: r.avg == null ? null : Math.round(r.avg * 10) / 10,
+        evaluaciones: r.n,
+        alertas: r.alerts,
+        decidido: !!r.override,
+      };
+    });
+    return { umbrales: { pasa: a.config.pass, mejora: a.config.improve, lectura: a.config.gate || {} }, resultados };
   }
 
   async guardarValoracion(a: Audicion, s: SesionEvaluador, eaId: string, dto: GuardarValoracionDto) {
